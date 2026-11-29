@@ -8,7 +8,7 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
 
 ## Open-source contributions
 
-**18 merged PRs** in [Ultralytics](https://github.com/ultralytics/ultralytics), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval), [evalscope](https://github.com/modelscope/evalscope), [kornia](https://github.com/kornia/kornia), [doctr](https://github.com/mindee/doctr), [jsonargparse](https://github.com/mauvilsa/jsonargparse) and [jc](https://github.com/kellyjonbrazil/jc), mostly finding evaluation and inference bugs that fail silently.
+**19 merged PRs** in [Ultralytics](https://github.com/ultralytics/ultralytics), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval), [evalscope](https://github.com/modelscope/evalscope), [kornia](https://github.com/kornia/kornia), [doctr](https://github.com/mindee/doctr), [jsonargparse](https://github.com/mauvilsa/jsonargparse), [jc](https://github.com/kellyjonbrazil/jc) and [datacompy](https://github.com/capitalone/datacompy), mostly finding evaluation and inference bugs that fail silently.
 
 - **[evalscope #2235](https://github.com/modelscope/evalscope/pull/2235): added Global-MMLU and Global-MMLU-Lite** (Cohere Labs' MMLU in 42 languages, plus the 23-language human-translated set).
   - 5-shot with each question's examples from its own subject, and culturally sensitive vs culturally agnostic accuracy in one run, the paper's central comparison.
@@ -43,6 +43,7 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
   - [#1666](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1666): the generic HF chat model loaded an Auto class with no `generate()`.
   - [#1670](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1670): six vision models crashed on a single GPU.
 - **[jsonargparse #1035](https://github.com/mauvilsa/jsonargparse/pull/1035):** config files were saved and read with the locale encoding, so on Windows `save()` crashed on non-ASCII values and UTF-8 configs were misread.
+- **[datacompy #619](https://github.com/capitalone/datacompy/pull/619):** on Windows, redirecting the comparison report to a file crashed on its table-drawing characters; redirected output is now written as UTF-8.
 - **[jc #918](https://github.com/kellyjonbrazil/jc/pull/918):** on Windows, `jc --kv < file` printed `{}`. The `os.system('')` call that turns on terminal colors started a cmd.exe that inherited jc's input and read a redirected file to the end. Reported in [#917](https://github.com/kellyjonbrazil/jc/issues/917).
 
 **In review:**
@@ -56,7 +57,7 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
 - **[ms-swift #10591](https://github.com/modelscope/ms-swift/pull/10591):** SmolVLM and SmolVLM2 support, and a fix to the Idefics3 template so its encodings match the Hugging Face processor token for token.
 - **Data tools on Windows:** bugs found by running the tools on Windows, where their CI didn't reach.
   - [csvkit #1395](https://github.com/wireservice/csvkit/pull/1395): csvkit couldn't read its own output (`csvcut a.csv | csvsort` failed on "é"), and `--add-bom` wrote a UTF-8 BOM before cp1252 text.
-  - [datacompy #619](https://github.com/capitalone/datacompy/pull/619) and [markdown-it-py #486](https://github.com/executablebooks/markdown-it-py/pull/486): redirecting the report or HTML to a file crashed on characters outside cp1252.
+  - [markdown-it-py #486](https://github.com/executablebooks/markdown-it-py/pull/486): redirecting the HTML output to a file crashed on characters outside cp1252.
   - [jupytext #1719](https://github.com/jupytext/jupytext/pull/1719): `--paired-paths` always exited with 1, so editor extensions couldn't tell success from failure.
   - [jello #78](https://github.com/kellyjonbrazil/jello/pull/78): on Windows, piped JSON was read and written as cp1252, so non-ASCII text crashed or was garbled.
 
