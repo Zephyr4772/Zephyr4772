@@ -8,7 +8,7 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
 
 ## Open-source contributions
 
-**19 merged PRs** in [Ultralytics](https://github.com/ultralytics/ultralytics), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval), [evalscope](https://github.com/modelscope/evalscope), [kornia](https://github.com/kornia/kornia), [doctr](https://github.com/mindee/doctr), [jsonargparse](https://github.com/mauvilsa/jsonargparse), [jc](https://github.com/kellyjonbrazil/jc) and [datacompy](https://github.com/capitalone/datacompy), mostly finding evaluation and inference bugs that fail silently.
+**23 merged PRs** in [Ultralytics](https://github.com/ultralytics/ultralytics), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval), [evalscope](https://github.com/modelscope/evalscope), [kornia](https://github.com/kornia/kornia), [doctr](https://github.com/mindee/doctr), [jsonargparse](https://github.com/mauvilsa/jsonargparse), [jc](https://github.com/kellyjonbrazil/jc) and [datacompy](https://github.com/capitalone/datacompy), mostly finding evaluation and inference bugs that fail silently.
 
 - **[evalscope #2235](https://github.com/modelscope/evalscope/pull/2235): added Global-MMLU and Global-MMLU-Lite** (Cohere Labs' MMLU in 42 languages, plus the 23-language human-translated set).
   - 5-shot with each question's examples from its own subject, and culturally sensitive vs culturally agnostic accuracy in one run, the paper's central comparison.
@@ -23,6 +23,9 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
   - All 23 tasks, with DeepMind's official answer matching ported as-is.
   - BBEH Mini, and the paper's headline harmonic-mean score. The formula reproduces the reported number for all 13 models in the paper.
   - On a real model run, all 460 BBEH Mini answers scored exactly as with DeepMind's unmodified scorer.
+- **[kornia #6953](https://github.com/kornia/kornia/pull/6953): kornia 0.9.2 benchmark results for the T4**, the free GPU on Kaggle and Colab: 24 result files, CPU and CUDA, eager and compiled. Its review led to three more merged fixes:
+  - [#6959](https://github.com/kornia/kornia/pull/6959): every benchmark cell is now timed at least three times, so slow ops no longer publish one sample with a spread of 0 (the approach the maintainer chose in [#6956](https://github.com/kornia/kornia/issues/6956)).
+  - [#6954](https://github.com/kornia/kornia/pull/6954): the docs digest called kornia-rs timings Kornia's slowest op. [#6955](https://github.com/kornia/kornia/pull/6955): results record the SciPy and torchmorph versions.
 - **[kornia #6816](https://github.com/kornia/kornia/pull/6816): made `AugmentationSequential` 22–37% faster on the GPU for common image pipelines.**
   - The container built every child's transformation matrix on each call, even when nothing read it. It now builds them only when `.transform_matrix` is read.
   - Outputs, matrices, boxes, keypoints and masks stay bitwise identical. The speed-up is the maintainer's own measurement on an RTX 4090, at batch 16 to 64.
@@ -51,9 +54,6 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
   - [sarvamai/indic-numtowords #5](https://github.com/sarvamai/indic-numtowords/pull/5) and [AI4Bharat/indic-numtowords #16](https://github.com/AI4Bharat/indic-numtowords/pull/16): a misspelled Hindi "सवा" in 9 entries, Gujarati crore written in Punjabi script, and the missing Gujarati variations.
   - [IndicTransToolkit #32](https://github.com/VarunGumma/IndicTransToolkit/pull/32): Indian-grouped ₹ amounts were split or changed in translation ("₹1 crore" became "₹1,000"). Split numbers drop from 26 to 3 per model, with no new errors.
   - [sarvamai/skills #47](https://github.com/sarvamai/skills/pull/47): documents that Gujarati numbers need normalizing before Bulbul TTS.
-- **[kornia #6953](https://github.com/kornia/kornia/pull/6953): kornia 0.9.2 benchmark results on a Kaggle T4** (24 files, CPU and CUDA, eager and compiled), with follow-ups from its review:
-  - [#6959](https://github.com/kornia/kornia/pull/6959): every benchmark cell is now timed at least three times, so slow ops no longer publish one sample with a spread of 0 (the approach the maintainer chose in [#6956](https://github.com/kornia/kornia/issues/6956)).
-  - [#6954](https://github.com/kornia/kornia/pull/6954): the docs digest called kornia-rs timings Kornia's slowest op. [#6955](https://github.com/kornia/kornia/pull/6955): results record the SciPy and torchmorph versions.
 - **[ms-swift #10591](https://github.com/modelscope/ms-swift/pull/10591):** SmolVLM and SmolVLM2 support, and a fix to the Idefics3 template so its encodings match the Hugging Face processor token for token.
 - **Data tools on Windows:** bugs found by running the tools on Windows, where their CI didn't reach.
   - [csvkit #1395](https://github.com/wireservice/csvkit/pull/1395): csvkit couldn't read its own output (`csvcut a.csv | csvsort` failed on "é"), and `--add-bom` wrote a UTF-8 BOM before cp1252 text.
