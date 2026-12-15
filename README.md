@@ -8,7 +8,7 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
 
 ## Open-source contributions
 
-**27 merged PRs** in [Ultralytics](https://github.com/ultralytics/ultralytics), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval), [evalscope](https://github.com/modelscope/evalscope), [kornia](https://github.com/kornia/kornia), [doctr](https://github.com/mindee/doctr), [jsonargparse](https://github.com/mauvilsa/jsonargparse), [jc](https://github.com/kellyjonbrazil/jc), [jello](https://github.com/kellyjonbrazil/jello) and [datacompy](https://github.com/capitalone/datacompy), mostly finding evaluation and inference bugs that fail silently.
+**28 merged PRs** in [Ultralytics](https://github.com/ultralytics/ultralytics), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval), [evalscope](https://github.com/modelscope/evalscope), [kornia](https://github.com/kornia/kornia), [doctr](https://github.com/mindee/doctr), [jsonargparse](https://github.com/mauvilsa/jsonargparse), [jc](https://github.com/kellyjonbrazil/jc), [jello](https://github.com/kellyjonbrazil/jello) and [datacompy](https://github.com/capitalone/datacompy), mostly finding evaluation and inference bugs that fail silently.
 
 - **[evalscope #2235](https://github.com/modelscope/evalscope/pull/2235): added Global-MMLU and Global-MMLU-Lite** (Cohere Labs' MMLU in 42 languages, plus the 23-language human-translated set).
   - 5-shot with each question's examples from its own subject, and culturally sensitive vs culturally agnostic accuracy in one run, the paper's central comparison.
@@ -39,7 +39,8 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
 - **[evalscope #2084](https://github.com/modelscope/evalscope/pull/2084):** local-model evals failed on every sample once transformers 5.23 started requiring chat messages as plain dicts. Caught on the day of that release.
 - **[ultralytics #27175](https://github.com/ultralytics/ultralytics/pull/27175):** with CUDA 12 PyTorch, auto-install pulled a CUDA 13 `onnxruntime-gpu`, so every ONNX predict, val and benchmark silently ran on the CPU. Reproduced on an RTX 4060.
 - **[ultralytics #26624](https://github.com/ultralytics/ultralytics/pull/26624):** TensorRT 11 export let the `nvidia-modelopt` auto-install replace CUDA PyTorch with a CPU-only wheel. The fix pins the installed torch through the existing `constrain=` mechanism. Reported in [#26623](https://github.com/ultralytics/ultralytics/issues/26623).
-- **lmms-eval, 8 merged:**
+- **lmms-eval, 9 merged:**
+  - [#1861](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1861): the `aria` model crashed on text-only questions and on unreadable videos, and when generation failed it reused the previous answer.
   - [#1732](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1732): reasoning AIME's `maj@k` meant "more than half the samples are correct"; it is now a vote over the answers.
   - [#1730](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1730): `llava_hf` answered text-only questions (2,224 of ScienceQA's 4,241) with the previous request's prompt and image, and its chat variant crashed on them.
   - [#1727](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1727): `ii-bench` failed to load for everyone outside lmms-lab, because its dataset was private; it now loads the authors' public release.
@@ -54,6 +55,7 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
 - **[jello #78](https://github.com/kellyjonbrazil/jello/pull/78):** on Windows, piped JSON was read and written as cp1252, so non-ASCII text crashed or was garbled. STDIN, files and output are now UTF-8.
 
 **In review:**
+- **[guidellm #1668](https://github.com/vllm-project/guidellm/pull/1668):** per-modality token rates ignored the benchmark's measurement window (text output tok/s reported 17.6% high on an 8-stream run), and the per-request total pooled input and output values instead of adding them.
 - **Numbers in Indian-language AI** ([gujnorm](https://github.com/Zephyr4772/gujnorm)): fixes from testing how Sarvam's TTS, AI4Bharat's tools and IndicTrans2 handle written Gujarati and Hindi numbers.
   - [sarvamai/indic-numtowords #5](https://github.com/sarvamai/indic-numtowords/pull/5) and [AI4Bharat/indic-numtowords #16](https://github.com/AI4Bharat/indic-numtowords/pull/16): a misspelled Hindi "सवा" in 9 entries, Gujarati crore written in Punjabi script, and the missing Gujarati variations.
   - [IndicTransToolkit #32](https://github.com/VarunGumma/IndicTransToolkit/pull/32): Indian-grouped ₹ amounts were split or changed in translation ("₹1 crore" became "₹1,000"). Split numbers drop from 26 to 3 per model, with no new errors.
