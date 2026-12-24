@@ -8,9 +8,21 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
 
 ## Open-source contributions
 
-**43 merged PRs across 19 projects**, mostly finding evaluation, training and inference bugs that fail silently. They include [nnU-Net](https://github.com/MIC-DKFZ/nnUNet), [ESPnet](https://github.com/espnet/espnet), [sentence-transformers](https://github.com/huggingface/sentence-transformers), [Ultralytics](https://github.com/ultralytics/ultralytics), [kornia](https://github.com/kornia/kornia), [GLiNER](https://github.com/urchade/GLiNER), [supervision](https://github.com/roboflow/supervision), [SAELens](https://github.com/decoderesearch/SAELens), [BlackJAX](https://github.com/blackjax-devs/blackjax), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) and [evalscope](https://github.com/modelscope/evalscope). The full list is on [my blog](https://zephyr4772.github.io/open-source/).
+**55 merged PRs across 29 projects**, mostly finding evaluation, training and inference bugs that fail silently. They include [nnU-Net](https://github.com/MIC-DKFZ/nnUNet), [ESPnet](https://github.com/espnet/espnet), [sentence-transformers](https://github.com/huggingface/sentence-transformers), [Ultralytics](https://github.com/ultralytics/ultralytics), [kornia](https://github.com/kornia/kornia), [GLiNER](https://github.com/urchade/GLiNER), [supervision](https://github.com/roboflow/supervision), [Feast](https://github.com/feast-dev/feast), [FLAML](https://github.com/microsoft/FLAML), [RF-DETR](https://github.com/roboflow/rf-detr), [unstructured](https://github.com/Unstructured-IO/unstructured), [SAELens](https://github.com/decoderesearch/SAELens), [BlackJAX](https://github.com/blackjax-devs/blackjax), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) and [evalscope](https://github.com/modelscope/evalscope). The full list, with a small before/after for each one, is on [my blog](https://zephyr4772.github.io/open-source/).
 
 **Latest, December 2026:**
+- **[MOABB #1456](https://github.com/NeuroTechX/moabb/pull/1456):** the TDCA classifier's regularization swamped EEG recorded in volts. With 1 second of signal, one subject went from 0.289 to 0.861.
+- **[Feast #7439](https://github.com/feast-dev/feast/pull/7439):** exports to S3 with more than 1,000 files silently lost every row after the first 1,000 files.
+- **[Ludwig #4244](https://github.com/ludwig-ai/ludwig/pull/4244):** the sequence loss skipped the first sample of every batch, and was NaN with one sample per batch.
+- **[RF-DETR #1923](https://github.com/roboflow/rf-detr/pull/1923):** F1, precision and recall counted detections inside COCO crowd regions as mistakes. The matches now agree with pycocotools for every detection.
+- **[unstructured #4978](https://github.com/Unstructured-IO/unstructured/pull/4978):** `chunk_by_title` mixed text from different pages even with `multipage_sections=False` (170 of 594 chunks on a 368-page deck, now 0).
+- **[FLAML #1730](https://github.com/microsoft/FLAML/pull/1730):** six documented Hugging Face metrics crashed, and chrF was optimized in the wrong direction.
+- **[BlackJAX #1114](https://github.com/blackjax-devs/blackjax/pull/1114):** Pathfinder never considered the last step of its search, which is often the best one.
+- **[category_encoders #661](https://github.com/scikit-learn-contrib/category_encoders/pull/661):** the binary James-Stein encoder sometimes gave every category nearly the same value.
+- **[WeNet #2860](https://github.com/wenet-e2e/wenet/pull/2860):** the Efficient Conformer speech models crashed in training and decoding after a cache format change.
+- **[SAHI #1592](https://github.com/obss/sahi/pull/1592):** merging or exporting object masks filled in their holes.
+- **[imodels #348](https://github.com/csinva/imodels/pull/348):** the Bayesian rule set classifier crashed on small data, ignored its seed, and took over a minute to start with 8 features.
+- **[Haystack integrations #4540](https://github.com/deepset-ai/haystack-core-integrations/pull/4540):** the Optimum embedders could not load models saved by recent Sentence Transformers versions.
 - **[nnU-Net #3122](https://github.com/MIC-DKFZ/nnUNet/pull/3122):** two loss trainers mishandled the ignore label. With region labels nothing crashed, but the best the network could learn was to predict foreground everywhere. In a small synthetic training run, Dice went from 0.158 to 0.979.
 - **[SAELens #861](https://github.com/decoderesearch/SAELens/pull/861):** EleutherAI's sparse autoencoders loaded with wrong settings. Reconstructions now match the original library (unexplained variance 0.337 → 0.094 on one Pythia layer).
 - **[GLiNER #425](https://github.com/urchade/GLiNER/pull/425):** `evaluate()` without labels mostly asked each sentence about its own gold types, so F1 was inflated and random (WNUT-17: 64 instead of 44).
@@ -61,16 +73,15 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
   - [#1671](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1671): chat models were shown every image twice on STARE, MMT, Geometry3K, MathCanvas and PhysBench.
   - [#1668](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1668): HF chat models failed every request under transformers 5.
   - [#1666](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1666): the generic HF chat model loaded an Auto class with no `generate()`.
-  - [#1670](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1670): six vision models crashed on a single GPU.
+  - [#1670](https://github.com/EvolvingLMMs-Lab/lmms-eval/pull/1670): six multimodal models crashed on a single GPU.
 - **[jsonargparse #1035](https://github.com/mauvilsa/jsonargparse/pull/1035):** config files were saved and read with the locale encoding, so on Windows `save()` crashed on non-ASCII values and UTF-8 configs were misread.
 - **[datacompy #619](https://github.com/capitalone/datacompy/pull/619):** on Windows, redirecting the comparison report to a file crashed on its table-drawing characters; redirected output is now written as UTF-8.
 - **[jc #918](https://github.com/kellyjonbrazil/jc/pull/918):** on Windows, `jc --kv < file` printed `{}`. The `os.system('')` call that turns on terminal colors started a cmd.exe that inherited jc's input and read a redirected file to the end. Reported in [#917](https://github.com/kellyjonbrazil/jc/issues/917); released in jc v1.26.3.
 - **[jello #78](https://github.com/kellyjonbrazil/jello/pull/78):** on Windows, piped JSON was read and written as cp1252, so non-ASCII text crashed or was garbled. STDIN, files and output are now UTF-8.
 - **[markdown-it-py #486](https://github.com/executablebooks/markdown-it-py/pull/486):** on Windows, redirecting the HTML output to a file crashed on characters outside cp1252, and `--stdin` misread UTF-8 input. Redirected input and output are now UTF-8.
 
-**In review** ([105 open](https://github.com/search?q=is%3Apr+is%3Aopen+author%3AZephyr4772&type=pullrequests)), including:
+**In review** ([93 open](https://github.com/search?q=is%3Apr+is%3Aopen+author%3AZephyr4772&type=pullrequests)), including:
 - **[FunASR #4245](https://github.com/modelscope/FunASR/pull/4245):** Paraformer repeated or dropped characters because float rounding matched tokens to the wrong audio frames.
-- **[MOABB #1456](https://github.com/NeuroTechX/moabb/pull/1456):** the TDCA classifier's regularization swamped EEG recorded in volts (one subject: 0.289 → 0.861).
 - **[guidellm #1668](https://github.com/vllm-project/guidellm/pull/1668):** per-modality token rates ignored the benchmark's measurement window (text output tok/s reported 17.6% high on an 8-stream run), and the per-request total pooled input and output values instead of adding them.
 - **Numbers in Indian-language AI** ([gujnorm](https://github.com/Zephyr4772/gujnorm)): fixes from testing how Sarvam's TTS, AI4Bharat's tools and IndicTrans2 handle written Gujarati and Hindi numbers.
   - [sarvamai/indic-numtowords #5](https://github.com/sarvamai/indic-numtowords/pull/5) and [AI4Bharat/indic-numtowords #16](https://github.com/AI4Bharat/indic-numtowords/pull/16): a misspelled Hindi "सवा" in 9 entries, Gujarati crore written in Punjabi script, and the missing Gujarati variations.
