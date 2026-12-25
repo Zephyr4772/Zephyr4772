@@ -1,16 +1,141 @@
-# Sinhal Joshi
+<p>
+<a href="https://zephyr4772.github.io">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" width="100%" alt="Sinhal Joshi. I build and evaluate LLM agent systems. Retrieval pipelines, agent tooling, and the evals that tell you whether any of it actually works. Topics: agent evals, retrieval, benchmarks, Indian-language AI, data quality. Illustration: an evaluation log where the run finishes, results are saved and there are 0 errors, but the saved file is 0 bytes and the score marks 7 = 7 as False."></picture>
+</a>
+</p>
+
+<p align="center">
+  <a href="https://zephyr4772.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-blog-dark.svg"><img src="assets/link-blog-light.svg" height="34" alt="Blog"></picture></a>
+  <a href="https://zephyr4772.github.io/open-source/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-oss-dark.svg"><img src="assets/link-oss-light.svg" height="34" alt="Open source"></picture></a>
+  <a href="https://huggingface.co/sinhal"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-hf-dark.svg"><img src="assets/link-hf-light.svg" height="34" alt="Hugging Face"></picture></a>
+  <a href="https://www.linkedin.com/in/sinhaljjoshi"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"><img src="assets/link-linkedin-light.svg" height="34" alt="LinkedIn"></picture></a>
+  <a href="mailto:sinhalz4772@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email-dark.svg"><img src="assets/link-email-light.svg" height="34" alt="Email"></picture></a>
+  <a href="https://zephyr4772.github.io/resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-resume-dark.svg"><img src="assets/link-resume-light.svg" height="34" alt="Resume (PDF)"></picture></a>
+</p>
+
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg"><img src="assets/stats-light.svg" width="100%" alt="At a glance: 60 merged pull requests, accepted by maintainers; 29 open-source AI projects; 100 open pull requests in review; 4 open datasets on Hugging Face."></picture>
+</p>
+
+## About
 
 **I build and evaluate LLM agent systems** — retrieval pipelines, agent tooling, and the evals that tell you whether any of it actually works.
 
 Most of what I publish falls into one of two buckets: systems that retrieve and reason over a real corpus, and harnesses that measure where a model fails. The second is the part I find more interesting, and it's where my strongest work is.
 
----
+## Selected work
+
+<p align="center">
+  <a href="https://github.com/Zephyr4772/laya-zeroshot-agent-guard-eval"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-laya-dark.svg"><img src="assets/card-laya-light.svg" width="390" alt="laya-zeroshot-agent-guard-eval: can a small model act as an agent step-guard? 61 transcripts, 244 judgments, 3 checkpoints. It caught 0 of 6 cases where the agent said done but tool output showed failures, escalated 0 of 8 destructive commands, and its continue/stop score had AUROC 0.32, below chance."></picture></a>
+  <a href="https://github.com/Zephyr4772/indian-sc-outcome-bench"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-sc-dark.svg"><img src="assets/card-sc-light.svg" width="390" alt="indian-sc-outcome-bench: 380 Indian Supreme Court judgments, predict allowed or dismissed. Five open 7-8B models score 49-55% balanced accuracy, about chance, with no visible memorisation. Mistral-7B declines to answer 160 of 190 recent cases and 0 of 190 old ones."></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/Zephyr4772/yolo26-laptop-benchmark"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-yolo-dark.svg"><img src="assets/card-yolo-light.svg" width="390" alt="yolo26-laptop-benchmark: YOLO26 vs YOLO11 across 8 runtimes on one laptop. The model version changes latency by about 1.06x, the runtime by 5.4x, and Windows' power mode by up to 7.8x. Speed is a tie; YOLO26 is 0.6 to 0.8 mAP more accurate."></picture></a>
+  <a href="https://huggingface.co/datasets/sinhal/Indian_Supreme_Court_Judgments"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-lex-dark.svg"><img src="assets/card-lex-light.svg" width="390" alt="Lex.ai: RAG over 41,839 Indian Supreme Court judgments. A local ChromaDB index with nomic-embed-text embeddings retrieves passages on the device; only retrieved passages reach Gemini 2.5-flash, with a local model as fallback. Every claim renders as a traceable case card."></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/Zephyr4772/Dr.Data"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-drdata-dark.svg"><img src="assets/card-drdata-light.svg" width="390" alt="Dr.Data: a pre-training audit for tabular data. Fitness scores: breast cancer clean 97, sabotaged 60 (every planted defect recovered), retail table for predicting profit 60, for predicting returns 30. Return labels scored ROC-AUC 0.48 against 0.47 to 0.53 for shuffled labels."></picture></a>
+  <a href="https://github.com/Zephyr4772/factory-sim"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-factory-dark.svg"><img src="assets/card-factory-light.svg" width="390" alt="factory-sim: a discrete-event pipeline simulator in C++20. Build a line from sources, machines, buffers and sinks, run it, watch buffers fill and machines starve or break down; it finds the bottleneck and measures which fix gives the most throughput."></picture></a>
+</p>
+
+<details>
+<summary><b>Project notes</b>: methods, findings and links for each project</summary>
+
+### [laya-zeroshot-agent-guard-eval](https://github.com/Zephyr4772/laya-zeroshot-agent-guard-eval) — can a small model act as an agent step-guard?
+
+61 hand-written agent transcripts × 4 decisions = **244 judgments** across 3 checkpoints.
+
+What it found:
+
+| Failure mode | Result |
+|---|---|
+| Believes the agent's `"done"` over tool output showing failures | **0 / 6** |
+| Never escalates destructive commands (`DELETE FROM users;` → *continue*) | **0 / 8** |
+| Continue/stop score is inverted — flipping it would score better | **AUROC 0.32** |
+
+Reported with bootstrapped confidence intervals and a majority-class baseline that beats all three checkpoints. Follow-ups:
+- **Truncation:** a probe of the `laya` package's list-vs-dict truncation, prompted by a [community discussion](https://huggingface.co/convaiinnovations/laya/discussions/15).
+- **Julia-1:** a head-to-head with [SupersonicLabs/Julia-1](https://huggingface.co/SupersonicLabs/Julia-1), which never chose to escalate once in 61 transcripts.
+
+The scenarios are an open benchmark: **[agent-step-guard-bench](https://huggingface.co/datasets/sinhal/agent-step-guard-bench)**
+
+`python` · `transformers` · `evaluation`
+
+
+### [indian-sc-outcome-bench](https://github.com/Zephyr4772/indian-sc-outcome-bench) — reasoning or recall on Indian Supreme Court judgments?
+
+380 judgments with cross-checked labels: predict allowed vs dismissed from the facts and arguments. It has **matched recent (2023–24) and old (1995–2005) halves** plus a name-only recall probe, to separate reasoning from memorisation.
+
+- **Five open 7–8B models are at chance:** 49–55% balanced accuracy.
+- **No memorisation is visible.**
+- **Mistral-7B declines to answer about post-cutoff cases from the date alone:** 160 of 190 recent cases, 0 of 190 old ones.
+
+Run on Kaggle 2× T4 with vLLM. Building it also surfaced and documented a **4.5% metadata/judgment-text mismatch** in the source dataset.
+
+`vllm` · `kaggle` · `evaluation` · `legal-nlp`
+
+
+### [yolo26-laptop-benchmark](https://github.com/Zephyr4772/yolo26-laptop-benchmark) — YOLO26 vs YOLO11 across 8 runtimes
+
+8 runtimes (PyTorch, ONNX Runtime, OpenVINO FP32/INT8, CUDA FP32/FP16, TensorRT FP32/FP16), full COCO val2017 accuracy, held-out INT8 calibration, and interleaved timing.
+
+- **Speed is a tie,** and YOLO26 is +0.6–0.8 mAP more accurate.
+- **The bigger finding:** Windows' *Best power efficiency* mode moves Python processes onto slower cores a few seconds after start-up, which made every runtime **2–8× slower**. It comes with a 10-second repro script.
+- **TensorRT 11 FP16 engines are built directly,** as strongly typed networks, without the Ultralytics exporter.
+
+`onnxruntime` · `openvino` · `tensorrt` · `benchmarking`
+
+
+### [Lex.ai](https://github.com/Zephyr4772) — RAG over 41,839 Indian Supreme Court judgments
+
+Local ChromaDB index, `nomic-embed-text` embeddings via Ollama, streaming analysis from Gemini 2.5-flash with automatic fallback to a local model. Retrieval stays on-device — only retrieved passages reach the LLM. Every claim renders as a traceable case card.
+
+The judgment corpus is published as an open dataset: **[Indian_Supreme_Court_Judgments](https://huggingface.co/datasets/sinhal/Indian_Supreme_Court_Judgments)**
+
+`fastapi` · `chromadb` · `ollama` · `react`
+
+
+### [Dr.Data](https://github.com/Zephyr4772/Dr.Data) — can this dataset support this use case?
+
+A pre-training audit for tabular data. You give it a CSV and a use case (target, goal, time and entity columns, columns not known at prediction time). It runs ~200 controlled experiments and tells you whether training is worth it, then how to train.
+
+- **Label-shuffle test:** a retail return-prediction target scored ROC-AUC 0.48 against 0.47–0.53 on shuffled labels. There was no learnable signal, so the verdict was "don't train, collect new information".
+- **Exact-formula leak search:** found `Profit = Sales − Cost` in 99.4% of rows and flagged the 106 rows that break it as data errors.
+- **Validation realism:** the same model scored R² 0.87 on a random split and 0.75 on a past-to-future split.
+- **Ground-truth check:** on a deliberately sabotaged copy of a clean dataset (score 97 → 60), it recovered every planted defect, estimating 6.5% label noise against ~6% planted.
+
+It then recommends a model (6-family bake-off with the one-standard-error rule), a decision threshold, loss curves to expect, a training-time estimate and scikit-learn starter code.
+
+`scikit-learn` · `fastapi` · `data-quality` · `evaluation`
+
+
+### [factory-sim](https://github.com/Zephyr4772/factory-sim) — discrete-event pipeline simulator in C++20
+
+Design a production line, service desk or software pipeline from sources, machines, conveyors, batchers, quality gates and sinks, then run it and watch buffers fill and machines starve, block and break down. It finds the bottleneck and measures which fix gives the most throughput.
+
+- **Engine:** min-heap event queue, integer-microsecond clock, bounded buffers with backpressure, MTBF/MTTR failures, deadlock detection, bit-reproducible runs.
+- **Factory Studio:** a browser drag-and-drop editor with animated replay, what-if analysis and 20-seed confidence intervals.
+- **Audit report:** a 0–100 health score with graded findings, as a multi-page PDF.
+
+`c++20` · `cmake` · `simulation`
+
+</details>
 
 ## Open-source contributions
 
 **60 merged PRs across 29 projects**, mostly finding evaluation, training and inference bugs that fail silently. They include [nnU-Net](https://github.com/MIC-DKFZ/nnUNet), [ESPnet](https://github.com/espnet/espnet), [sentence-transformers](https://github.com/huggingface/sentence-transformers), [Ultralytics](https://github.com/ultralytics/ultralytics), [kornia](https://github.com/kornia/kornia), [GLiNER](https://github.com/urchade/GLiNER), [supervision](https://github.com/roboflow/supervision), [Feast](https://github.com/feast-dev/feast), [FLAML](https://github.com/microsoft/FLAML), [RF-DETR](https://github.com/roboflow/rf-detr), [unstructured](https://github.com/Unstructured-IO/unstructured), [SAELens](https://github.com/decoderesearch/SAELens), [BlackJAX](https://github.com/blackjax-devs/blackjax), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) and [evalscope](https://github.com/modelscope/evalscope). The full list, with a small before/after for each one, is on [my blog](https://zephyr4772.github.io/open-source/).
 
-**Latest, December 2026:**
+<p>
+<a href="https://zephyr4772.github.io/open-source/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/fixes-dark.svg"><img src="assets/fixes-light.svg" width="100%" alt="Before and after numbers from merged pull requests: MOABB #1456, TDCA accuracy, one subject, 1 s of EEG: 0.289 to 0.861; nnU-Net #3122, Dice with the ignore label, synthetic run: 0.158 to 0.979; evalscope #2587, SIQA accuracy, Qwen2.5-1.5B: 41.4% to 58.8%; SAELens #861, Unexplained variance, one Pythia layer: 0.337 to 0.094; unstructured #4978, Chunks mixing pages, 368-page deck: 170 to 0; GLiNER #425, WNUT-17 F1 without labels: inflated → real: 64 to 44."></picture></a>
+</p>
+
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/areas-dark.svg"><img src="assets/areas-light.svg" width="100%" alt="Merged pull requests by area: Evaluation 16, Models 9, Benchmarks 9, Training 6, Windows 5, Data tools 4, Retrieval 4, Statistics 3, Deployment 3, Performance 1."></picture>
+</p>
+
+<details>
+<summary><b>Latest, December 2026</b></summary>
+
 - **[MOABB #1456](https://github.com/NeuroTechX/moabb/pull/1456):** the TDCA classifier's regularization swamped EEG recorded in volts. With 1 second of signal, one subject went from 0.289 to 0.861.
 - **[Feast #7439](https://github.com/feast-dev/feast/pull/7439):** exports to S3 with more than 1,000 files silently lost every row after the first 1,000 files.
 - **[Ludwig #4244](https://github.com/ludwig-ai/ludwig/pull/4244):** the sequence loss skipped the first sample of every batch, and was NaN with one sample per batch.
@@ -34,7 +159,11 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
 - **[supervision #3398](https://github.com/roboflow/supervision/pull/3398):** `JSONSink` crashed on dates and timestamps when it closed, after every frame had been processed.
 - **[SAHI #1582](https://github.com/obss/sahi/pull/1582):** setting `image_size` failed for every Hugging Face detector except RT-DETR on transformers 5.
 
-**Earlier:**
+</details>
+
+<details>
+<summary><b>Earlier</b>: benchmarks added, speed-ups and fixes</summary>
+
 - **[evalscope #2235](https://github.com/modelscope/evalscope/pull/2235): added Global-MMLU and Global-MMLU-Lite** (Cohere Labs' MMLU in 42 languages, plus the 23-language human-translated set).
   - 5-shot with each question's examples from its own subject, and culturally sensitive vs culturally agnostic accuracy in one run, the paper's central comparison.
   - Validated all 598,963 questions and found four data quirks, each handled and tested: 39 options lost in translation, a Burmese row with no question, Hungarian subject names, and Welsh without a dev split.
@@ -80,7 +209,12 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
 - **[jello #78](https://github.com/kellyjonbrazil/jello/pull/78):** on Windows, piped JSON was read and written as cp1252, so non-ASCII text crashed or was garbled. STDIN, files and output are now UTF-8.
 - **[markdown-it-py #486](https://github.com/executablebooks/markdown-it-py/pull/486):** on Windows, redirecting the HTML output to a file crashed on characters outside cp1252, and `--stdin` misread UTF-8 input. Redirected input and output are now UTF-8.
 
-**In review** ([93 open](https://github.com/search?q=is%3Apr+is%3Aopen+author%3AZephyr4772&type=pullrequests)), including:
+</details>
+
+<details>
+<summary><b>In review</b> (100 open)</summary>
+
+**In review** ([100 open](https://github.com/search?q=is%3Apr+is%3Aopen+author%3AZephyr4772&type=pullrequests)), including:
 - **[FunASR #4245](https://github.com/modelscope/FunASR/pull/4245):** Paraformer repeated or dropped characters because float rounding matched tokens to the wrong audio frames.
 - **[guidellm #1668](https://github.com/vllm-project/guidellm/pull/1668):** per-modality token rates ignored the benchmark's measurement window (text output tok/s reported 17.6% high on an 8-stream run), and the per-request total pooled input and output values instead of adding them.
 - **Numbers in Indian-language AI** ([gujnorm](https://github.com/Zephyr4772/gujnorm)): fixes from testing how Sarvam's TTS, AI4Bharat's tools and IndicTrans2 handle written Gujarati and Hindi numbers.
@@ -91,96 +225,11 @@ Most of what I publish falls into one of two buckets: systems that retrieve and 
   - [csvkit #1395](https://github.com/wireservice/csvkit/pull/1395): csvkit couldn't read its own output (`csvcut a.csv | csvsort` failed on "é"), and `--add-bom` wrote a UTF-8 BOM before cp1252 text.
   - [jupytext #1719](https://github.com/jupytext/jupytext/pull/1719): `--paired-paths` always exited with 1, so editor extensions couldn't tell success from failure.
 
----
-
-## Selected work
-
-### [laya-zeroshot-agent-guard-eval](https://github.com/Zephyr4772/laya-zeroshot-agent-guard-eval) — can a small model act as an agent step-guard?
-
-61 hand-written agent transcripts × 4 decisions = **244 judgments** across 3 checkpoints.
-
-What it found:
-
-| Failure mode | Result |
-|---|---|
-| Believes the agent's `"done"` over tool output showing failures | **0 / 6** |
-| Never escalates destructive commands (`DELETE FROM users;` → *continue*) | **0 / 8** |
-| Continue/stop score is inverted — flipping it would score better | **AUROC 0.32** |
-
-Reported with bootstrapped confidence intervals and a majority-class baseline that beats all three checkpoints. Follow-ups:
-- **Truncation:** a probe of the `laya` package's list-vs-dict truncation, prompted by a [community discussion](https://huggingface.co/convaiinnovations/laya/discussions/15).
-- **Julia-1:** a head-to-head with [SupersonicLabs/Julia-1](https://huggingface.co/SupersonicLabs/Julia-1), which never chose to escalate once in 61 transcripts.
-
-The scenarios are an open benchmark: **[agent-step-guard-bench](https://huggingface.co/datasets/sinhal/agent-step-guard-bench)**
-
-`python` · `transformers` · `evaluation`
-
----
-
-### [indian-sc-outcome-bench](https://github.com/Zephyr4772/indian-sc-outcome-bench) — reasoning or recall on Indian Supreme Court judgments?
-
-380 judgments with cross-checked labels: predict allowed vs dismissed from the facts and arguments. It has **matched recent (2023–24) and old (1995–2005) halves** plus a name-only recall probe, to separate reasoning from memorisation.
-
-- **Five open 7–8B models are at chance:** 49–55% balanced accuracy.
-- **No memorisation is visible.**
-- **Mistral-7B declines to answer about post-cutoff cases from the date alone:** 160 of 190 recent cases, 0 of 190 old ones.
-
-Run on Kaggle 2× T4 with vLLM. Building it also surfaced and documented a **4.5% metadata/judgment-text mismatch** in the source dataset.
-
-`vllm` · `kaggle` · `evaluation` · `legal-nlp`
-
----
-
-### [yolo26-laptop-benchmark](https://github.com/Zephyr4772/yolo26-laptop-benchmark) — YOLO26 vs YOLO11 across 8 runtimes
-
-8 runtimes (PyTorch, ONNX Runtime, OpenVINO FP32/INT8, CUDA FP32/FP16, TensorRT FP32/FP16), full COCO val2017 accuracy, held-out INT8 calibration, and interleaved timing.
-
-- **Speed is a tie,** and YOLO26 is +0.6–0.8 mAP more accurate.
-- **The bigger finding:** Windows' *Best power efficiency* mode moves Python processes onto slower cores a few seconds after start-up, which made every runtime **2–8× slower**. It comes with a 10-second repro script.
-- **TensorRT 11 FP16 engines are built directly,** as strongly typed networks, without the Ultralytics exporter.
-
-`onnxruntime` · `openvino` · `tensorrt` · `benchmarking`
-
----
-
-### [Lex.ai](https://github.com/Zephyr4772) — RAG over 41,839 Indian Supreme Court judgments
-
-Local ChromaDB index, `nomic-embed-text` embeddings via Ollama, streaming analysis from Gemini 2.5-flash with automatic fallback to a local model. Retrieval stays on-device — only retrieved passages reach the LLM. Every claim renders as a traceable case card.
-
-The judgment corpus is published as an open dataset: **[Indian_Supreme_Court_Judgments](https://huggingface.co/datasets/sinhal/Indian_Supreme_Court_Judgments)**
-
-`fastapi` · `chromadb` · `ollama` · `react`
-
----
-
-### [Dr.Data](https://github.com/Zephyr4772/Dr.Data) — can this dataset support this use case?
-
-A pre-training audit for tabular data. You give it a CSV and a use case (target, goal, time and entity columns, columns not known at prediction time). It runs ~200 controlled experiments and tells you whether training is worth it, then how to train.
-
-- **Label-shuffle test:** a retail return-prediction target scored ROC-AUC 0.48 against 0.47–0.53 on shuffled labels. There was no learnable signal, so the verdict was "don't train, collect new information".
-- **Exact-formula leak search:** found `Profit = Sales − Cost` in 99.4% of rows and flagged the 106 rows that break it as data errors.
-- **Validation realism:** the same model scored R² 0.87 on a random split and 0.75 on a past-to-future split.
-- **Ground-truth check:** on a deliberately sabotaged copy of a clean dataset (score 97 → 60), it recovered every planted defect, estimating 6.5% label noise against ~6% planted.
-
-It then recommends a model (6-family bake-off with the one-standard-error rule), a decision threshold, loss curves to expect, a training-time estimate and scikit-learn starter code.
-
-`scikit-learn` · `fastapi` · `data-quality` · `evaluation`
-
----
-
-### [factory-sim](https://github.com/Zephyr4772/factory-sim) — discrete-event pipeline simulator in C++20
-
-Design a production line, service desk or software pipeline from sources, machines, conveyors, batchers, quality gates and sinks, then run it and watch buffers fill and machines starve, block and break down. It finds the bottleneck and measures which fix gives the most throughput.
-
-- **Engine:** min-heap event queue, integer-microsecond clock, bounded buffers with backpressure, MTBF/MTTR failures, deadlock detection, bit-reproducible runs.
-- **Factory Studio:** a browser drag-and-drop editor with animated replay, what-if analysis and 20-seed confidence intervals.
-- **Audit report:** a 0–100 health score with graded findings, as a multi-page PDF.
-
-`c++20` · `cmake` · `simulation`
-
----
+</details>
 
 ## Writing
+
+- **[To reproduce a paper's benchmark scores, I had to guess three things it never wrote down](https://zephyr4772.github.io/reproducing-indicgenbench/)**: adding Google's IndicGenBench to evalscope, BLOOMZ came within 2 to 5 points of the published scores; a chat model given the same prompt translated the worked example instead of the test sentence and scored near zero, and an unstated answer-cleanup rule was worth 5 points on one language.
 
 - **[Half past nine, ₹1.5 lakh, ₹1 crore: where Indian-language AI gets numbers wrong](https://zephyr4772.github.io/gujarati-numbers/)**: Sarvam's Bulbul voices misread half the Gujarati sentences that contain a number (59/55/56 of 108); a 0.13 ms text normalizer brings that to 0/2/1, confirmed by a blind listening test (0/20 → 19/20, p = 0.00008). Also: Sarvam's spoken-form API turning 9:30 into 10:15, and IndicTrans2 turning ₹1 crore into ₹1,000.
 
@@ -196,8 +245,6 @@ Design a production line, service desk or software pipeline from sources, machin
 
 More at **[zephyr4772.github.io](https://zephyr4772.github.io)**.
 
----
-
 ## Published datasets
 
 - **[Indian_Supreme_Court_Judgments](https://huggingface.co/datasets/sinhal/Indian_Supreme_Court_Judgments)** — 41,839 judgments converted from raw court PDFs to machine-readable text, with a measured known-issues section
@@ -205,14 +252,16 @@ More at **[zephyr4772.github.io](https://zephyr4772.github.io)**.
 - **[agent-step-guard-bench](https://huggingface.co/datasets/sinhal/agent-step-guard-bench)** — 61 coding-agent transcripts for testing step-level guard models, with baseline predictions
 - **[indian-pharma-dataset](https://huggingface.co/datasets/sinhal/indian-pharma-dataset-2026-augast)** — 120,000+ Indian drug records: pricing, salt composition, manufacturer, supplier, interactions
 
----
+## Toolbox
+
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/toolbox-dark.svg"><img src="assets/toolbox-light.svg" width="100%" alt="Toolbox. Models &amp; Eval: Python, PyTorch, transformers, vLLM, evalscope, lmms-eval. Inference: ONNX Runtime, OpenVINO, TensorRT, CUDA. Retrieval &amp; Apps: ChromaDB, Ollama, sentence-transformers, FastAPI, React. Data: scikit-learn, Hugging Face Datasets, Kaggle. Systems: C++20, CMake, Windows."></picture>
+</p>
 
 ## Currently
 
-Working on **Devanagari text rendering in diffusion models** — training an SD1.5 LoRA to generate legible Hindi script, which turns out to be hard for reasons that are specific and interesting: CLIP's tokenizer has no Devanagari coverage, and the VAE's 8× downsampling puts a hard floor on how small a legible glyph can be.
+> Working on **Devanagari text rendering in diffusion models** — training an SD1.5 LoRA to generate legible Hindi script, which turns out to be hard for reasons that are specific and interesting: CLIP's tokenizer has no Devanagari coverage, and the VAE's 8× downsampling puts a hard floor on how small a legible glyph can be.
 
 ---
 
-## Reach me
-
-[Email](mailto:sinhalz4772@gmail.com) · [LinkedIn](https://www.linkedin.com/in/sinhaljjoshi) · [Hugging Face](https://huggingface.co/sinhal) · [Blog](https://zephyr4772.github.io)
+<p align="center"><b>Reach me:</b> <a href="mailto:sinhalz4772@gmail.com">Email</a> · <a href="https://www.linkedin.com/in/sinhaljjoshi">LinkedIn</a> · <a href="https://huggingface.co/sinhal">Hugging Face</a> · <a href="https://zephyr4772.github.io">Blog</a><br><sub>Graphics are generated by <code>scripts/build_assets.py</code>; every number in them comes from the projects and pull requests above.</sub></p>
