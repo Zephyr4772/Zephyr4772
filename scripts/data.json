@@ -1,11 +1,11 @@
 {
-  "merged": 89,
+  "merged": 90,
   "projects": 41,
-  "open": 80,
+  "open": 79,
   "areas": {
     "Evaluation": 22,
+    "Models": 18,
     "Benchmarks": 17,
-    "Models": 17,
     "Training": 8,
     "Data tools": 7,
     "Statistics": 5,
