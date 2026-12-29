@@ -1,0 +1,17 @@
+{
+  "merged": 89,
+  "projects": 41,
+  "open": 80,
+  "areas": {
+    "Evaluation": 22,
+    "Benchmarks": 17,
+    "Models": 17,
+    "Training": 8,
+    "Data tools": 7,
+    "Statistics": 5,
+    "Windows": 5,
+    "Retrieval": 4,
+    "Deployment": 3,
+    "Performance": 1
+  }
+}
