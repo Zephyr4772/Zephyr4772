@@ -1,6 +1,6 @@
 """Builds the light and dark SVG graphics used in README.md.
 
-Run:  python scripts/build_assets.py   (needs numpy and fonttools, writes into assets/)
+Run:  python scripts/build_assets.py   (needs numpy, pillow and fonttools, writes into assets/)
 
 Counts come from scripts/data.json. When the blog repository is checked out next to this one, they are refreshed
 from its _data/oss.yml first (needs pyyaml), and the sentence with the totals in README.md is updated too.
@@ -12,7 +12,7 @@ import re
 from collections import Counter
 from xml.sax.saxutils import escape
 
-from art import halftone, lettering, smoke_lines
+from art import glyph_grid, halftone, lettering, smoke_lines
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -36,6 +36,25 @@ TAGLINE = ["I build LLM agent systems, and", "hunt the bugs that never crash."]
 
 LINKS = [("blog", "Blog"), ("oss", "Open source"), ("hf", "Hugging Face"),
          ("linkedin", "LinkedIn"), ("email", "Email"), ("resume", "Resume")]
+
+POSTS = [  # file key, headline number, title on two lines
+    ("indicgenbench", "3 GUESSES", ["To reproduce a paper's scores, I had to", "guess three things it never wrote down"]),
+    ("gujarati", "₹1 CR → ₹1,000", ["Half past nine, ₹1.5 lakh, ₹1 crore:", "where Indian-language AI gets numbers wrong"]),
+    ("harness", "7 = 7 → FALSE", ["Eval harnesses fail in two ways,", "and the quiet one is worse"]),
+    ("autoinstall", "GPU → CPU", ["Ultralytics' auto-install quietly took", "my GPU away, twice"]),
+    ("samecsv", "60 OR 30", ["No model can fix data that", "doesn't fit the question"]),
+    ("classifier", "2019 = 2026", ["A 2019 classifier ties a 2026 decision", "model on agent guardrails"]),
+]
+DATASETS = [  # file key, number, name, what is in it
+    ("judgments", "41,839", "Indian Supreme Court judgments", "Raw court PDFs turned into text"),
+    ("outcomes", "380", "Supreme Court outcome bench", "Cross-checked outcomes, recent and old"),
+    ("guard", "61", "Agent step guard bench", "Coding-agent runs for testing guard models"),
+    ("pharma", "120,000+", "Indian pharma", "Drug prices, salts, makers, interactions"),
+]
+TOOLS = [("Models", "Python, PyTorch, transformers, vLLM"), ("Speed", "ONNX Runtime, OpenVINO, TensorRT"),
+         ("Retrieval", "ChromaDB, Ollama, FastAPI"), ("Systems", "C++20, CMake")]
+AWAY = [("Anime", "One Piece, Evangelion, Hell's Paradise"), ("Films", "Horror, and Eternal Sunshine"),
+        ("Making", "Small browser games and toys"), ("Table", "D&D 5e")]
 
 # label, what was measured, before, after, axis max, display before, display after, better
 FIXES = [
@@ -290,6 +309,48 @@ def card_gujnorm(t):
                "after a 0.13 ms text normalizer, 0, 2 and 1. In a blind listening test, correct readings went from 0 of 20 to 19 of 20.", "".join(b), t)
 
 
+# --- posts, datasets and the rest
+def post(number, title, t):
+    h = 146
+    b = [corner(CW, t, 80), lettering(number, 24, 58, 42, t["accent"], track=.4)[0]]
+    b += [text(25, 94 + i * 24, s, 17.5, t["ink"], 600) for i, s in enumerate(title)]
+    return svg(CW, h, " ".join(title), "".join(b), t)
+
+
+def dataset(number, name, what, t):
+    h = 128
+    b = [corner(CW, t, 80), lettering(number, 24, 56, 42, t["ink"], track=.4)[0],
+         text(25, 86, name, 17.5, t["ink"], 600), text(25, 109, what, 15.5, t["muted"])]
+    return svg(CW, h, f"{name}: {number} records. {what}.", "".join(b), t)
+
+
+def listing(title, rows, t):
+    h = 206
+    b = [corner(CW, t, 80), lettering(title, 24, 54, 38, t["ink"], track=.4)[0]]
+    for i, (a, c) in enumerate(rows):
+        b += [text(25, 92 + i * 30, a, 16, t["accent"], 600), text(112, 92 + i * 30, c, 16, t["text"])]
+    return svg(CW, h, f"{title.capitalize()}. " + " ".join(f"{a}: {c}." for a, c in rows), "".join(b), t)
+
+
+def hindi(t):
+    h, n, size = 268, 8, 176
+    path, cover = glyph_grid("\u0905", os.environ.get("HINDI_FONT", "C:/Windows/Fonts/Nirmala.ttc"), n)
+    x1, x2, y = 440, 668, 34
+    c = size / n
+    b = [lettering("TEACHING A", 30, 74, 50, t["ink"], track=.5)[0], lettering("DIFFUSION MODEL", 30, 126, 50, t["ink"], track=.5)[0],
+         lettering("TO WRITE HINDI", 30, 178, 50, t["accent"], track=.5)[0],
+         text(32, 216, "Small letters are the hard part.", 17, t["muted"]),
+         rect(x1, y, size, size, t["soft"]), rect(x2, y, size, size, t["soft"]),
+         f'<path transform="translate({x1} {y}) scale({size})" fill="{t["ink"]}" d="{path}"/>', arrow(x1 + size + 12, y + size / 2, x2 - 12, t["ink"])]
+    for j in range(n):
+        for i in range(n):
+            if cover[j, i] > .02:
+                b.append(f'<rect x="{x2 + i * c:.1f}" y="{y + j * c:.1f}" width="{c + .3:.1f}" height="{c + .3:.1f}" fill="{t["accent"]}" opacity="{cover[j, i]:.2f}"/>')
+    b += [text(x1 + size / 2, y + size + 28, "the letter “a”", 16, t["muted"], anchor="middle"),
+          text(x2 + size / 2, y + size + 28, "on an 8 × 8 grid", 16, t["muted"], anchor="middle")]
+    return svg(W, h, "Teaching a diffusion model to write Hindi. The Devanagari letter a, sharp, and the same letter averaged onto an 8 by 8 grid, where it is hard to read.", "".join(b), t)
+
+
 # ----------------------------------------------------------------- build
 if __name__ == "__main__":
     data = counts()
@@ -303,6 +364,13 @@ if __name__ == "__main__":
     for name, fn in [("laya", card_laya), ("sc", card_sc), ("yolo", card_yolo), ("lex", card_lex),
                      ("drdata", card_drdata), ("factory", card_factory), ("gujnorm", card_gujnorm)]:
         save(f"card-{name}", fn)
+    for key, number, title in POSTS:
+        save(f"post-{key}", lambda t, a=number, c=title: post(a, c, t))
+    for key, number, name, what in DATASETS:
+        save(f"data-{key}", lambda t, a=number, c=name, d=what: dataset(a, c, d, t))
+    save("hindi", hindi)
+    save("tools", lambda t: listing("WHAT I REACH FOR", TOOLS, t))
+    save("away", lambda t: listing("AWAY FROM THE TERMINAL", AWAY, t))
     readme = os.path.join(ROOT, "README.md")
     with open(readme, encoding="utf-8", newline="") as f:
         old = f.read()

@@ -123,30 +123,44 @@ Design a production line, service desk or software pipeline from sources, machin
 
 ## Writing
 
-- **[To reproduce a paper's benchmark scores, I had to guess three things it never wrote down](https://zephyr4772.github.io/reproducing-indicgenbench/)**
-- **[Half past nine, ₹1.5 lakh, ₹1 crore: where Indian-language AI gets numbers wrong](https://zephyr4772.github.io/gujarati-numbers/)**
-- **[Eval harnesses fail in two ways, and the quiet one is worse](https://zephyr4772.github.io/eval-harness-quiet-failures/)**
-- **[Ultralytics' auto-install quietly took my GPU away, twice](https://zephyr4772.github.io/ultralytics-autoinstall-gpu/)**
-- **[No model can fix data that doesn't fit the question](https://zephyr4772.github.io/same-csv-different-verdicts/)**
-- **[A 2019 classifier ties a 2026 decision model on agent guardrails](https://zephyr4772.github.io/2019-classifier-ties-2026-decision-model/)**
-- **[On a laptop, the YOLO version is the smallest factor in how fast it runs](https://zephyr4772.github.io/yolo26-laptop-benchmark/)**
+<p align="center">
+  <a href="https://zephyr4772.github.io/reproducing-indicgenbench/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/post-indicgenbench-dark.svg"><img src="assets/post-indicgenbench-light.svg" width="410" alt="To reproduce a paper's scores, I had to guess three things it never wrote down"></picture></a>&nbsp;
+  <a href="https://zephyr4772.github.io/gujarati-numbers/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/post-gujarati-dark.svg"><img src="assets/post-gujarati-light.svg" width="410" alt="Half past nine, ₹1.5 lakh, ₹1 crore: where Indian-language AI gets numbers wrong"></picture></a>
+</p>
+<p align="center">
+  <a href="https://zephyr4772.github.io/eval-harness-quiet-failures/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/post-harness-dark.svg"><img src="assets/post-harness-light.svg" width="410" alt="Eval harnesses fail in two ways, and the quiet one is worse"></picture></a>&nbsp;
+  <a href="https://zephyr4772.github.io/ultralytics-autoinstall-gpu/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/post-autoinstall-dark.svg"><img src="assets/post-autoinstall-light.svg" width="410" alt="Ultralytics' auto-install quietly took my GPU away, twice"></picture></a>
+</p>
+<p align="center">
+  <a href="https://zephyr4772.github.io/same-csv-different-verdicts/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/post-samecsv-dark.svg"><img src="assets/post-samecsv-light.svg" width="410" alt="No model can fix data that doesn't fit the question"></picture></a>&nbsp;
+  <a href="https://zephyr4772.github.io/2019-classifier-ties-2026-decision-model/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/post-classifier-dark.svg"><img src="assets/post-classifier-light.svg" width="410" alt="A 2019 classifier ties a 2026 decision model on agent guardrails"></picture></a>
+</p>
+
+[All posts](https://zephyr4772.github.io/), including [why the YOLO version barely matters on a laptop](https://zephyr4772.github.io/yolo26-laptop-benchmark/).
 
 ## Open datasets
 
-| Dataset | What's in it |
-|---|---|
-| [Indian Supreme Court judgments](https://huggingface.co/datasets/sinhal/Indian_Supreme_Court_Judgments) | 41,839 judgments, from raw court PDFs to text, with the known issues measured |
-| [Supreme Court outcome bench](https://huggingface.co/datasets/sinhal/indian-sc-outcome-bench) | 380 judgments with cross-checked outcomes, split into recent and old |
-| [Agent step guard bench](https://huggingface.co/datasets/sinhal/agent-step-guard-bench) | 61 coding-agent transcripts for testing guard models |
-| [Indian pharma](https://huggingface.co/datasets/sinhal/indian-pharma-dataset-2026-augast) | 120,000+ drug records: price, salts, maker, supplier, interactions |
+<p align="center">
+  <a href="https://huggingface.co/datasets/sinhal/Indian_Supreme_Court_Judgments"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/data-judgments-dark.svg"><img src="assets/data-judgments-light.svg" width="410" alt="Indian Supreme Court judgments: 41,839 records. Raw court PDFs turned into text."></picture></a>&nbsp;
+  <a href="https://huggingface.co/datasets/sinhal/indian-sc-outcome-bench"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/data-outcomes-dark.svg"><img src="assets/data-outcomes-light.svg" width="410" alt="Supreme Court outcome bench: 380 records. Cross-checked outcomes, recent and old."></picture></a>
+</p>
+<p align="center">
+  <a href="https://huggingface.co/datasets/sinhal/agent-step-guard-bench"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/data-guard-dark.svg"><img src="assets/data-guard-light.svg" width="410" alt="Agent step guard bench: 61 records. Coding-agent runs for testing guard models."></picture></a>&nbsp;
+  <a href="https://huggingface.co/datasets/sinhal/indian-pharma-dataset-2026-augast"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/data-pharma-dark.svg"><img src="assets/data-pharma-light.svg" width="410" alt="Indian pharma: 120,000+ records. Drug prices, salts, makers, interactions."></picture></a>
+</p>
 
 ## Right now
 
-Teaching a diffusion model to write **legible Hindi**. CLIP's tokenizer doesn't cover Devanagari, and the VAE shrinks everything 8×, which sets a floor on how small a readable letter can be.
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hindi-dark.svg"><img src="assets/hindi-light.svg" width="100%" alt="Teaching a diffusion model to write Hindi. The Devanagari letter a, sharp, and the same letter averaged onto an 8 by 8 grid, where it is hard to read."></picture>
 
-**What I reach for:** Python, PyTorch, transformers and vLLM for models. ONNX Runtime, OpenVINO and TensorRT to make them fast. ChromaDB, Ollama and FastAPI for retrieval. C++20 when it has to be quick.
+CLIP's tokenizer doesn't cover Devanagari, and the VAE shrinks everything 8×, which sets a floor on how small a readable letter can be.
 
-**Away from the terminal:** One Piece, Evangelion, Hell's Paradise and 5 Centimeters per Second. Horror films and *Eternal Sunshine*, logged on [Letterboxd](https://letterboxd.com/zephyr4772/). I also make small games and toys, like [a space shooter](https://github.com/Zephyr4772/Void-Drifters) in a single HTML file and [a D&D companion](https://github.com/Zephyr4772/DnD).
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools-dark.svg"><img src="assets/tools-light.svg" width="410" alt="What i reach for. Models: Python, PyTorch, transformers, vLLM. Speed: ONNX Runtime, OpenVINO, TensorRT. Retrieval: ChromaDB, Ollama, FastAPI. Systems: C++20, CMake."></picture>&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/away-dark.svg"><img src="assets/away-light.svg" width="410" alt="Away from the terminal. Anime: One Piece, Evangelion, Hell's Paradise. Films: Horror, and Eternal Sunshine. Making: Small browser games and toys. Table: D&amp;D 5e."></picture>
+</p>
+
+<p align="center">Find me on <a href="https://letterboxd.com/zephyr4772/">Letterboxd</a>, or play with <a href="https://github.com/Zephyr4772/Void-Drifters">a space shooter in one HTML file</a> and <a href="https://github.com/Zephyr4772/DnD">a D&amp;D companion</a>.</p>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/strip-dark.svg"><img src="assets/strip-light.svg" width="100%" alt=""></picture>
 

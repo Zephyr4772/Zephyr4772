@@ -26,16 +26,43 @@ def lettering(s, x, y, size, fill, anchor="start", track=0.0):
         _font = (f, f.getGlyphSet(), f.getBestCmap(), f["head"].unitsPerEm)
     f, glyphs, cmap, upm = _font
     k = size / upm
-    names = [cmap[ord(c)] for c in s]
-    width = sum(glyphs[n].width * k + track for n in names) - track
+    # The font has no arrow, so that one is drawn here.
+    adv = [size * .62 if c == "→" else glyphs[cmap[ord(c)]].width * k for c in s]
+    width = sum(adv) + track * (len(s) - 1)
     x0 = x - (width if anchor == "end" else width / 2 if anchor == "middle" else 0)
     d = []
-    for n in names:
-        pen = SVGPathPen(glyphs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
-        glyphs[n].draw(TransformPen(pen, (k, 0, 0, -k, x0, y)))
-        d.append(pen.getCommands())
-        x0 += glyphs[n].width * k + track
+    for c, a in zip(s, adv):
+        if c == "→":
+            u, m, w = size / 100, y - size * .345, a - size * .08
+            d.append(f"M{x0:.1f} {m - 5.5 * u:.1f}H{x0 + w - 17 * u:.1f}L{x0 + w - 28 * u:.1f} {m - 16.5 * u:.1f}L{x0 + w - 20 * u:.1f} {m - 24.5 * u:.1f}"
+                     f"L{x0 + w:.1f} {m:.1f}L{x0 + w - 20 * u:.1f} {m + 24.5 * u:.1f}L{x0 + w - 28 * u:.1f} {m + 16.5 * u:.1f}L{x0 + w - 17 * u:.1f} {m + 5.5 * u:.1f}H{x0:.1f}Z")
+        else:
+            pen = SVGPathPen(glyphs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
+            glyphs[cmap[ord(c)]].draw(TransformPen(pen, (k, 0, 0, -k, x0, y)))
+            d.append(pen.getCommands())
+        x0 += a + track
     return f'<path fill="{fill}" d="{"".join(d)}"/>', width
+
+
+def glyph_grid(char, font, n=8, detail=24):
+    """One letter as (outline path in a 1x1 box, n x n ink coverage). Used to show what a small grid does to it."""
+    from PIL import Image, ImageDraw, ImageFont
+    f = TTFont(font, fontNumber=0)
+    glyphs, name = f.getGlyphSet(), f.getBestCmap()[ord(char)]
+    size = n * detail
+    ft = ImageFont.truetype(font, size, layout_engine=ImageFont.Layout.BASIC)
+    x0, y0, x1, y1 = ft.getbbox(char)
+    k = min(size / (x1 - x0), size / (y1 - y0)) * 0.96
+    ft = ImageFont.truetype(font, int(size * k), layout_engine=ImageFont.Layout.BASIC)
+    x0, y0, x1, y1 = ft.getbbox(char)
+    ox, oy = (size - (x1 - x0)) / 2 - x0, (size - (y1 - y0)) / 2 - y0
+    im = Image.new("L", (size, size))
+    ImageDraw.Draw(im).text((ox, oy), char, font=ft, fill=255)
+    cover = np.asarray(im, float).reshape(n, detail, n, detail).mean((1, 3)) / 255
+    e = int(size * k) / f["head"].unitsPerEm / size
+    pen = SVGPathPen(glyphs, ntos=lambda v: f"{v:.4f}")
+    glyphs[name].draw(TransformPen(pen, (e, 0, 0, -e, ox / size, (oy + ft.getmetrics()[0]) / size)))
+    return pen.getCommands(), cover
 
 
 def _simplify(pts, tol):
