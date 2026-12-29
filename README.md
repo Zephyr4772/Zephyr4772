@@ -13,7 +13,7 @@ The bugs I like best don't throw an error. The run finishes, the results save, a
 
 ## Open source
 
-<a href="https://zephyr4772.github.io/open-source/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/garden-dark.svg"><img src="assets/garden-light.svg" width="100%" alt="89 pull requests merged into 41 projects, drawn as flowers by area: Evaluation 22, Benchmarks 17, Models 17, Training 8, Data tools 7, Statistics 5, Windows 5, Retrieval 4, Deployment 3, Performance 1. 80 more are in review, drawn as buds."></picture></a>
+<a href="https://zephyr4772.github.io/open-source/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tally-dark.svg"><img src="assets/tally-light.svg" width="100%" alt="89 pull requests merged into 41 projects, by area: Evaluation 22, Benchmarks 17, Models 17, Training 8, Data tools 7, Statistics 5, Windows 5, Retrieval 4, Deployment 3, Performance 1. 80 more are in review."></picture></a>
 
 **89 merged PRs across 41 projects**, mostly evaluation, training and inference bugs that fail silently. They include [nnU-Net](https://github.com/MIC-DKFZ/nnUNet), [ESPnet](https://github.com/espnet/espnet), [sentence-transformers](https://github.com/huggingface/sentence-transformers), [Ultralytics](https://github.com/ultralytics/ultralytics), [kornia](https://github.com/kornia/kornia), [GLiNER](https://github.com/urchade/GLiNER), [supervision](https://github.com/roboflow/supervision), [Feast](https://github.com/feast-dev/feast), [FLAML](https://github.com/microsoft/FLAML), [RF-DETR](https://github.com/roboflow/rf-detr), [unstructured](https://github.com/Unstructured-IO/unstructured), [SAELens](https://github.com/decoderesearch/SAELens), [BlackJAX](https://github.com/blackjax-devs/blackjax), [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) and [evalscope](https://github.com/modelscope/evalscope).
 
@@ -148,6 +148,6 @@ Teaching a diffusion model to write **legible Hindi**. CLIP's tokenizer doesn't 
 
 **Away from the terminal:** One Piece, Evangelion, Hell's Paradise and 5 Centimeters per Second. Horror films and *Eternal Sunshine*, logged on [Letterboxd](https://letterboxd.com/zephyr4772/). I also make small games and toys, like [a space shooter](https://github.com/Zephyr4772/Void-Drifters) in a single HTML file and [a D&D companion](https://github.com/Zephyr4772/DnD).
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/wisp-dark.svg"><img src="assets/wisp-light.svg" width="100%" alt=""></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/strip-dark.svg"><img src="assets/strip-light.svg" width="100%" alt=""></picture>
 
-<p align="center"><sub>The flowers are drawn by <a href="scripts/build_assets.py">a script</a>, one for each merged pull request.</sub></p>
+<p align="center"><sub>Graphics drawn by <a href="scripts/build_assets.py">a script</a> from the real numbers.</sub></p>

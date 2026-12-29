@@ -12,7 +12,7 @@ import re
 from collections import Counter
 from xml.sax.saxutils import escape
 
-from art import engrave, halftone, lettering, silhouette, smoke, stamens
+from art import halftone, lettering, smoke_lines
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -22,14 +22,12 @@ BLOG = os.path.join(ROOT, "..", "zephyr4772.github.io", "_data", "oss.yml")
 W = 880
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 
-# bg: panel. ink/muted: text. petal/engrave: the flower. smoke, dot: background. accent: the mark that matters.
+# haze/smoke: the two layers of smoke. glitch: the slipped slice. accent: the mark that matters.
 THEMES = {
-    "light": dict(bg="#f8f1e4", ink="#15324f", text="#15324f", muted="#4a6580", line="#dccfb8", soft="#ebe1cd",
-                  petal="#a9d6fa", engrave="#2f7fc4", smoke="#5fb0ea", dot="#a9d6fa", eye="#15324f",
-                  accent="#1f6fb2", plain="#8b9aa6", invert=False),
-    "dark": dict(bg="#0a1826", ink="#f6eedf", text="#f6eedf", muted="#a9bccb", line="#24405a", soft="#142a3e",
-                 petal="#1b2f63", engrave="#8fb2ff", smoke="#63d2e6", dot="#1f4a60", eye="#060d16",
-                 accent="#8fb2ff", plain="#6d8296", invert=True),
+    "light": dict(bg="#f6f0e4", ink="#0f1a24", text="#0f1a24", muted="#4d5c69", line="#d8cdb9", soft="#e6dcc9",
+                  haze="#8cc8f5", smoke="#0f1a24", glitch="#6cb8f2", dot="#8cc8f5", accent="#1f78bd", plain="#87929b"),
+    "dark": dict(bg="#070d13", ink="#f3ecdd", text="#f3ecdd", muted="#9fb0bd", line="#1f3342", soft="#13222e",
+                 haze="#1c4c68", smoke="#8fd6f7", glitch="#4db4ec", dot="#1c4c68", accent="#6cc4f5", plain="#5f7484"),
 }
 
 # ----------------------------------------------------------------- DATA
@@ -92,31 +90,18 @@ def arrow(x1, y, x2, c):
     return line(x1, y, x2, y, c, 1.5) + f'<path d="M{x2 - 5:.1f} {y - 4:.1f}L{x2:.1f} {y:.1f}L{x2 - 5:.1f} {y + 4:.1f}" fill="none" stroke="{c}" stroke-width="1.5"/>'
 
 
-def svg(w, h, alt, body, t=None, rx=12, style=""):
+def svg(w, h, alt, body, t=None, rx=4):
     """A panel, or with t=None only the drawing on a transparent background."""
     if t:
         body = f'<clipPath id="p"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath><g clip-path="url(#p)">{rect(0, 0, w, h, t["bg"])}{body}</g>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
-            f'aria-label="{e(alt)}" font-family="{SANS}"><title>{e(alt)}</title>{style}{body}</svg>\n')
+            f'aria-label="{e(alt)}" font-family="{SANS}"><title>{e(alt)}</title>{body}</svg>\n')
 
 
 def save(name, build):
     for mode, t in THEMES.items():
         with open(os.path.join(OUT, f"{name}-{mode}.svg"), "w", encoding="utf-8", newline="\n") as f:
             f.write(build(t))
-
-
-def bloom(x, y, r, t, turn=0.0):
-    """A small flower: six petals in front of six, with a line down each."""
-    k = r / 10.6
-    fill = t["petal"] if not t["invert"] else "#3d5cb0"
-    petal, crease = "M0-1.5C-5-4-5-10 0-10.6C5-10 5-4 0-1.5", "M0-3.5V-8"
-    out = []
-    for off, scale in ((30, 1.0), (0, 0.82)):
-        for a in range(0, 360, 60):
-            out.append(f'<g transform="rotate({a + off}) scale({scale})"><path d="{petal}" fill="{fill}"/><path d="{crease}" fill="none"/></g>')
-    return (f'<g transform="translate({x} {y}) rotate({math.degrees(turn):.0f}) scale({k:.2f})"><g stroke="{t["engrave"]}" stroke-width=".7" '
-            f'stroke-linecap="round">{"".join(out)}</g><circle r="2.4" fill="{t["eye"]}"/></g>')
 
 
 def corner(w, t, reach=100):
@@ -126,79 +111,71 @@ def corner(w, t, reach=100):
 
 
 # ----------------------------------------------------------------- components
+def sliced(paths, cuts, h, t, uid):
+    """Lettering cut into bands. cuts: (from, to, shift); shifted bands leave a blue copy behind."""
+    out, y = [], 0
+    bands = []
+    for a, b, dx in cuts:
+        bands += [(y, a, 0), (a, b, dx)]
+        y = b
+    for k, (a, b, dx) in enumerate(bands + [(y, h, 0)]):
+        out.append(f'<clipPath id="{uid}{k}"><rect x="-60" y="{a}" width="1000" height="{b - a}"/></clipPath><g clip-path="url(#{uid}{k})">')
+        if dx:
+            out.append(f'<g transform="translate({-dx * .6:.0f} 0)">{paths.replace(t["ink"], t["glitch"])}</g><g transform="translate({dx} 0)" class="g">')
+        out.append(paths + ("</g>" if dx else "") + "</g>")
+    return "".join(out)
+
+
 def banner(t):
-    h, cx, cy, r = 400, 684, 184, 206
-    dots = halftone(330, -6, W, h + 6, 12,
-                    lambda x, y: min(.62, max(0, 1.12 - math.hypot((x - 780) / 400, (y - 130) / 330)) ** 1.5), t["dot"], 5, .8)
-    back = smoke([(-60, 397), (150, 300), (260, 440), (440, 372), (640, 300), (940, 246)],
-                 [(-60, 343), (120, 420), (330, 330), (470, 400), (700, 440), (940, 182)], 30, t["smoke"], .8)
-    front = smoke([(400, 460), (520, 250), (600, 430), (720, 350), (830, 280), (940, 350)],
-                  [(520, 450), (500, 330), (690, 300), (740, 372), (800, 440), (940, 230)], 34, t["smoke"], .9)
-    b = [dots, f'<g class="a">{back}</g>', silhouette(cx, cy, r, t["petal"], .2),
-         engrave(cx, cy, r, t["engrave"], turn=.2, invert=t["invert"]), stamens(cx, cy, r, t["eye"], t["petal"]),
-         f'<g class="b">{front}</g>', bloom(436, 70, 26, t, .5), bloom(478, 214, 15, t, 1.0)]
-    first, last = NAME.split()
-    b += [lettering(first, 46, 138, 106, t["ink"], track=-1)[0], lettering(last, 46, 232, 106, t["ink"], track=-1)[0]]
-    b += [text(48, 284 + i * 31, s, 24, t["ink"]) for i, s in enumerate(TAGLINE)]
-    style = ("<style>@media (prefers-reduced-motion:no-preference){.a{animation:d 17s ease-in-out infinite alternate}"
-             ".b{animation:d 11s ease-in-out infinite alternate-reverse}}"
-             "@keyframes d{from{transform:translate(-16px,3px)}to{transform:translate(16px,-4px)}}</style>")
-    return svg(W, h, f"{NAME}. {' '.join(TAGLINE)}", "".join(b), t, 14, style)
+    h = 400
+    first, last = NAME.upper().split()
+    name = lettering(first, 36, 160, 164, t["ink"], track=1)[0] + lettering(last, 36, 296, 164, t["ink"], track=1)[0]
+    b = [smoke_lines("haze", t["haze"], 250, 0, W, h, 440), smoke_lines("ink", t["smoke"], 250, 0, W, h, 440),
+         sliced(name, [(116, 131, 18), (214, 220, -11)], h, t, "k")]
+    b += [text(38, 339 + i * 29, s, 23, t["ink"]) for i, s in enumerate(TAGLINE)]
+    return svg(W, h, f"{NAME}. {' '.join(TAGLINE)}", "".join(b), t)
 
 
 def link_button(label, t):
-    w = round(len(label) * 7.9 + 34)
-    return svg(w, 36, label, text(w / 2, 23.5, label, 15, t["ink"], 600, "middle"), t, 18)
+    w = round(len(label) * 7.9 + 30)
+    return svg(w, 36, label, text(w / 2, 23.5, label, 15, t["ink"], 600, "middle") + rect(0, 33, w, 3, t["glitch"]), t)
 
 
-def wisp(t):
-    b = smoke([(-10, 30), (150, 0), (300, 60), (440, 30), (640, 0), (890, 34)],
-              [(-10, 38), (170, 60), (270, 0), (440, 34), (600, 64), (890, 22)], 18, t["smoke"], .8)
-    return svg(W, 64, "", b + bloom(440, 32, 26, t, .3))
+def strip(t):
+    h = 56
+    return svg(W, h, "", smoke_lines("haze", t["haze"], 0, 0, W, h, -400, shift=(420, 60)) +
+               smoke_lines("ink", t["smoke"], 0, 0, W, h, -400, shift=(420, 60)), t)
 
 
-def symbols(t):
-    """Small flower and bud, repeated once per pull request."""
-    petals = "".join(f'<path transform="rotate({a})" d="M0-1.5C-4.6-4-4.4-10 0-10.6C4.4-10 4.6-4 0-1.5"/>' for a in range(0, 360, 60))
-    fill = t["petal"] if not t["invert"] else "#3d5cb0"
-    return (f'<defs><g id="f"><g fill="{fill}" stroke="{t["engrave"]}" stroke-width=".9">{petals}</g><circle r="2.7" fill="{t["eye"]}"/></g>'
-            f'<g id="u"><path d="M0 3Q1 7-1 11" fill="none" stroke="{t["smoke"]}" stroke-width="1.2"/><path d="M0 4C-5.5 2-4-4 .5-7.5C4-4 5 2 0 4Z" fill="{fill}" stroke="{t["engrave"]}" stroke-width=".9"/></g></defs>')
-
-
-def garden(t, d):
-    top, rh, x0, step = 132, 37, 166, 29
+def tally(t, d):
+    """One solid block per merged pull request, one outline per open one."""
+    top, rh, x0, step = 126, 33, 166, 28
     rows = list(d["areas"].items())
-    y_bud = top + rh * len(rows) + 22
+    y_open = top + rh * len(rows) + 22
     per = 40
-    bud_rows = math.ceil(d["open"] / per)
-    h = y_bud + bud_rows * 27 + 6
-    b = [symbols(t), corner(W, t, 130), lettering(f"{d['merged']} in bloom, {d['open']} in bud", 30, 58, 42, t["ink"])[0],
-         text(32, 88, f"One flower for every pull request merged into someone else's project, {d['projects']} projects so far.", 17, t["muted"])]
+    h = y_open + math.ceil(d["open"] / per) * 27 + 8
+    b = [corner(W, t, 130), lettering(f"{d['merged']} MERGED. {d['open']} IN REVIEW.", 30, 62, 50, t["ink"], track=.5)[0],
+         text(32, 91, f"One block for every pull request merged into someone else's project, {d['projects']} projects so far.", 17, t["muted"])]
     for i, (lab, n) in enumerate(rows):
         y = top + i * rh
-        end = x0 + (n - 1) * step
         b.append(text(32, y + 6, lab, 17, t["text"]))
-        if n > 1:
-            b.append(f'<path d="M{x0} {y}' + "".join(f"q{step / 2} {5 if k % 2 else -5} {step} 0" for k in range(n - 1)) +
-                     f'" fill="none" stroke="{t["smoke"]}" stroke-width="1.2" opacity=".7"/>')
-        for k in range(n):
-            b.append(f'<use href="#f" transform="translate({x0 + k * step} {y + (2.5 if k % 2 else -2.5)}) rotate({(k * 47 + i * 23) % 60}) scale(1.22)"/>')
-        b.append(text(end + 26, y + 6, n, 17, t["ink"], 700))
-    b.append(line(32, y_bud - 24, W - 32, y_bud - 24, t["line"]))
-    b.append(text(32, y_bud + 7, "In review", 17, t["text"]))
-    for k in range(d["open"]):
-        b.append(f'<use href="#u" x="{x0 + k % per * 17.3:.1f}" y="{y_bud + k // per * 27}"/>')
-    alt = (f"{d['merged']} pull requests merged into {d['projects']} projects, drawn as flowers by area: " +
-           ", ".join(f"{a} {n}" for a, n in rows) + f". {d['open']} more are in review, drawn as buds.")
+        b.append(f'<path fill="{t["accent"] if i == 0 else t["ink"]}" d="' + "".join(f"M{x0 + k * step + 6} {y - 10}h18l-6 20h-18z" for k in range(n)) + '"/>')
+        b.append(text(x0 + n * step + 12, y + 6, n, 17, t["ink"], 700))
+    b.append(line(32, y_open - 23, W - 32, y_open - 23, t["line"]))
+    b.append(text(32, y_open + 6, "In review", 17, t["text"]))
+    b.append(f'<path fill="none" stroke="{t["plain"]}" stroke-width="1.5" d="' +
+             "".join(f"M{x0 + k % per * 17 + 5} {y_open - 8 + k // per * 27}h9l-5 16h-9z" for k in range(d["open"])) + '"/>')
+    alt = (f"{d['merged']} pull requests merged into {d['projects']} projects, by area: " +
+           ", ".join(f"{a} {n}" for a, n in rows) + f". {d['open']} more are in review.")
     return svg(W, h, alt, "".join(b), t)
 
 
 def fixes(t):
     rh, top = 58, 122
     h = top + rh * len(FIXES) + 4
-    b = [symbols(t), corner(W, t, 100), lettering("What one quiet bug was hiding", 30, 58, 38, t["ink"])[0],
+    b = [corner(W, t, 90), lettering("WHAT ONE QUIET BUG WAS HIDING", 30, 60, 46, t["ink"], track=.5)[0],
          f'<circle cx="38" cy="83" r="5.5" fill="none" stroke="{t["plain"]}" stroke-width="2"/>', text(51, 89, "before the fix", 16, t["muted"]),
-         f'<use href="#f" x="172" y="83"/>', text(189, 89, "after it. Each line has its own scale, starting at 0.", 16, t["muted"])]
+         rect(170, 76, 6, 15, t["accent"]), text(184, 89, "after it. Each line has its own scale, starting at 0.", 16, t["muted"])]
     tx0, tx1 = 430, 690
     for i, (lab, what, before, after, mx, db, da, better) in enumerate(FIXES):
         y = top + i * rh + 14
@@ -209,7 +186,7 @@ def fixes(t):
         b.append(line(tx0, yy, tx1, yy, t["line"], 2))
         b.append(line(xb, yy, xa, yy, t["accent"], 3))
         b.append(f'<circle cx="{xb:.1f}" cy="{yy}" r="6" fill="{t["bg"]}" stroke="{t["plain"]}" stroke-width="2"/>')
-        b.append(f'<use href="#f" transform="translate({xa:.1f} {yy}) scale(1.05)"/>')
+        b.append(rect(xa - 3, yy - 11, 6, 22, t["accent"]))
         b.append(text(W - 32, y + 9, f"{db} → {da}", 18, t["ink"], 700, "end"))
     alt = "Before and after one fix: " + "; ".join(f"{lab}, {what}: {db} to {da}" for lab, what, _, _, _, db, da, _ in FIXES) + "."
     return svg(W, h, alt, "".join(b), t)
@@ -219,8 +196,8 @@ def fixes(t):
 CW, CH = 430, 268
 
 
-def card(title, question, figure, alt, t, size=31):
-    b = [corner(CW, t), lettering(title, 24, 50, size, t["ink"])[0], text(25, 78, question, 15.5, t["muted"]), figure]
+def card(title, question, figure, alt, t, size=36):
+    b = [corner(CW, t), lettering(title, 24, 52, size, t["ink"], track=.4)[0], text(25, 78, question, 15.5, t["muted"]), figure]
     return svg(CW, CH, alt, "".join(b), t)
 
 
@@ -230,9 +207,9 @@ def bar_rows(t, rows, y0, label_w, bw, gap):
     for i, (lab, frac, val, hot, mark) in enumerate(rows):
         y = y0 + i * gap
         x = 25 + label_w
-        out += [text(25, y + 5, lab, 15, t["text"]), rect(x, y - 5, bw, 10, t["soft"], rx=5)]
+        out += [text(25, y + 5, lab, 15, t["text"]), rect(x, y - 5, bw, 10, t["soft"], rx=1)]
         if frac > 0:
-            out.append(rect(x, y - 5, bw * frac, 10, t["accent"] if hot else t["plain"], rx=5))
+            out.append(rect(x, y - 5, bw * frac, 10, t["accent"] if hot else t["plain"], rx=1))
         else:
             out.append(f'<circle cx="{x + 5}" cy="{y}" r="4" fill="none" stroke="{t["accent"]}" stroke-width="2"/>')
         if mark is not None:
@@ -255,7 +232,7 @@ def card_laya(t):
 def card_sc(t):
     x0, y0, aw = 25, 138, 380
     fig = text(25, 118, "Balanced accuracy, five open 7–8B models", 15, t["text"])
-    fig += rect(x0, y0 - 5, aw, 10, t["soft"], rx=5) + rect(x0 + aw * .49, y0 - 5, aw * .06, 10, t["accent"], rx=3)
+    fig += rect(x0, y0 - 5, aw, 10, t["soft"], rx=1) + rect(x0 + aw * .49, y0 - 5, aw * .06, 10, t["accent"], rx=1)
     fig += line(x0 + aw * .5, y0 - 10, x0 + aw * .5, y0 + 10, t["ink"], 1.5, "3 2")
     fig += text(x0, y0 + 26, "0%", 14, t["muted"]) + text(x0 + aw, y0 + 26, "100%", 14, t["muted"], anchor="end")
     fig += text(x0 + aw * .52, y0 + 26, "49–55%, a coin flip", 15, t["ink"], 700, "middle")
@@ -276,7 +253,7 @@ def card_yolo(t):
 
 
 def node(x, y, w, a, b, t, hot=False):
-    return (rect(x, y, w, 50, t["soft"], t["accent"] if hot else None, 2, 8) + text(x + w / 2, y + 21, a, 15, t["ink"], 700, "middle") +
+    return (rect(x, y, w, 50, t["soft"], t["accent"] if hot else None, 2, 2) + text(x + w / 2, y + 21, a, 15, t["ink"], 700, "middle") +
             text(x + w / 2, y + 39, b, 13, t["muted"], anchor="middle"))
 
 
@@ -284,7 +261,7 @@ def card_lex(t):
     y = 124
     fig = node(25, y, 82, "41,839", "judgments", t) + arrow(109, y + 25, 120, t["ink"]) + node(123, y, 84, "ChromaDB", "index", t)
     fig += arrow(209, y + 25, 220, t["ink"]) + node(223, y, 76, "passages", "retrieved", t)
-    fig += rect(16, y - 9, 292, 68, "none", t["plain"], 1.5, 12, "4 3") + arrow(310, y + 25, 325, t["ink"]) + node(328, y, 78, "Gemini", "2.5-flash", t, True)
+    fig += rect(16, y - 9, 292, 68, "none", t["plain"], 1.5, 2, "4 3") + arrow(310, y + 25, 325, t["ink"]) + node(328, y, 78, "Gemini", "2.5-flash", t, True)
     fig += text(25, y + 80, "Stays on the device", 14, t["muted"]) + text(405, y + 80, "or a local model", 14, t["muted"], anchor="end")
     fig += text(25, 238, "Every claim links back to the judgment it came from.", 14, t["muted"])
     return card("Lex.ai", "Ask 41,839 Indian Supreme Court judgments.", fig,
@@ -305,11 +282,11 @@ def card_drdata(t):
 def card_factory(t):
     y = 124
     def machine(x, s, hot=False):
-        return rect(x, y, 58, 44, t["soft"], t["accent"] if hot else None, 2, 8) + text(x + 29, y + 27, s, 15, t["ink"], 700, "middle")
+        return rect(x, y, 58, 44, t["soft"], t["accent"] if hot else None, 2, 2) + text(x + 29, y + 27, s, 15, t["ink"], 700, "middle")
     fig = machine(25, "In") + arrow(86, y + 22, 97, t["ink"]) + "".join(rect(102 + k * 10, y + 11, 6, 22, t["plain"], rx=2) for k in range(2))
     fig += arrow(124, y + 22, 135, t["ink"]) + machine(139, "Cut") + arrow(200, y + 22, 211, t["ink"])
     fig += "".join(rect(216 + k * 10, y + 11, 6, 22, t["accent"], rx=2) for k in range(7)) + arrow(288, y + 22, 299, t["ink"]) + machine(303, "Paint", True)
-    fig += arrow(364, y + 22, 375, t["ink"]) + rect(380, y, 24, 44, t["soft"], rx=8)
+    fig += arrow(364, y + 22, 375, t["ink"]) + rect(380, y, 24, 44, t["soft"], rx=2)
     fig += text(250, y + 66, "queue fills up", 14, t["muted"], anchor="middle") + text(334, y + 66, "bottleneck", 14, t["ink"], 700, "middle")
     fig += text(25, 238, "Then it measures which fix gives the most output.", 14, t["muted"])
     return card("factory-sim", "Find the bottleneck in any line. C++20.", fig,
@@ -319,14 +296,14 @@ def card_factory(t):
 
 def card_gujnorm(t):
     h = 214
-    b = [corner(W, t, 70), lettering("gujnorm", 30, 60, 42, t["ink"])[0],
+    b = [corner(W, t, 70), lettering("gujnorm", 31, 62, 50, t["ink"], track=.5)[0],
          text(32, 94, "Indian-language AI misreads", 17, t["text"]), text(32, 117, "numbers. Half past nine, ₹1.5 lakh,", 17, t["text"]),
          text(32, 140, "₹1 crore. This fixes the text first,", 17, t["text"]), text(32, 163, "in 0.13 ms.", 17, t["text"]),
          text(400, 48, "Sentences misread out of 108, before → after", 16, t["muted"])]
     for i, (before, after) in enumerate([(59, 0), (55, 2), (56, 1)]):
         y = 80 + i * 38
-        b += [text(400, y + 5, f"Voice {i + 1}", 16, t["text"]), rect(468, y - 6, 270 * before / 60, 12, t["plain"], rx=6)]
-        b.append(f'<circle cx="474" cy="{y}" r="4" fill="{t["bg"]}"/>' if not after else rect(468, y - 6, max(12, 270 * after / 60), 12, t["accent"], rx=6))
+        b += [text(400, y + 5, f"Voice {i + 1}", 16, t["text"]), rect(468, y - 6, 270 * before / 60, 12, t["plain"], rx=1)]
+        b.append(f'<circle cx="474" cy="{y}" r="4" fill="{t["bg"]}"/>' if not after else rect(468, y - 6, max(12, 270 * after / 60), 12, t["accent"], rx=1))
         b.append(text(W - 32, y + 6, f"{before} → {after}", 18, t["ink"], 700, "end"))
     b.append(text(400, 192, "Blind listening test: 0 of 20 right before, 19 of 20 after.", 15, t["muted"]))
     return svg(W, h, "gujnorm: a Gujarati text normalizer for speech. Sarvam's Bulbul voices misread 59, 55 and 56 of 108 Gujarati sentences with numbers; "
@@ -338,9 +315,9 @@ if __name__ == "__main__":
     data = counts()
     os.makedirs(OUT, exist_ok=True)
     save("banner", banner)
-    save("garden", lambda t: garden(t, data))
+    save("tally", lambda t: tally(t, data))
     save("fixes", fixes)
-    save("wisp", wisp)
+    save("strip", strip)
     for key, label in LINKS:
         save(f"link-{key}", lambda t, s=label: link_button(s, t))
     for name, fn in [("laya", card_laya), ("sc", card_sc), ("yolo", card_yolo), ("lex", card_lex),
