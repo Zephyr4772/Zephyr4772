@@ -22,12 +22,12 @@ BLOG = os.path.join(ROOT, "..", "zephyr4772.github.io", "_data", "oss.yml")
 W = 880
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 
-# haze/smoke: the two layers of smoke. glitch: the slipped slice. accent: the mark that matters.
+# haze/smoke: the two layers of smoke. edge: button underline. accent: the mark that matters.
 THEMES = {
     "light": dict(bg="#f6f0e4", ink="#0f1a24", text="#0f1a24", muted="#4d5c69", line="#d8cdb9", soft="#e6dcc9",
-                  haze="#8cc8f5", smoke="#0f1a24", glitch="#6cb8f2", dot="#8cc8f5", accent="#1f78bd", plain="#87929b"),
+                  haze="#8cc8f5", smoke="#0f1a24", edge="#6cb8f2", dot="#8cc8f5", accent="#1f78bd", plain="#87929b"),
     "dark": dict(bg="#070d13", ink="#f3ecdd", text="#f3ecdd", muted="#9fb0bd", line="#1f3342", soft="#13222e",
-                 haze="#1c4c68", smoke="#8fd6f7", glitch="#4db4ec", dot="#1c4c68", accent="#6cc4f5", plain="#5f7484"),
+                 haze="#1c4c68", smoke="#8fd6f7", edge="#4db4ec", dot="#1c4c68", accent="#6cc4f5", plain="#5f7484"),
 }
 
 # ----------------------------------------------------------------- DATA
@@ -111,34 +111,19 @@ def corner(w, t, reach=100):
 
 
 # ----------------------------------------------------------------- components
-def sliced(paths, cuts, h, t, uid):
-    """Lettering cut into bands. cuts: (from, to, shift); shifted bands leave a blue copy behind."""
-    out, y = [], 0
-    bands = []
-    for a, b, dx in cuts:
-        bands += [(y, a, 0), (a, b, dx)]
-        y = b
-    for k, (a, b, dx) in enumerate(bands + [(y, h, 0)]):
-        out.append(f'<clipPath id="{uid}{k}"><rect x="-60" y="{a}" width="1000" height="{b - a}"/></clipPath><g clip-path="url(#{uid}{k})">')
-        if dx:
-            out.append(f'<g transform="translate({-dx * .6:.0f} 0)">{paths.replace(t["ink"], t["glitch"])}</g><g transform="translate({dx} 0)" class="g">')
-        out.append(paths + ("</g>" if dx else "") + "</g>")
-    return "".join(out)
-
-
 def banner(t):
     h = 400
     first, last = NAME.upper().split()
     name = lettering(first, 36, 160, 164, t["ink"], track=1)[0] + lettering(last, 36, 296, 164, t["ink"], track=1)[0]
     b = [smoke_lines("haze", t["haze"], 250, 0, W, h, 440), smoke_lines("ink", t["smoke"], 250, 0, W, h, 440),
-         sliced(name, [(116, 131, 18), (214, 220, -11)], h, t, "k")]
+         name]
     b += [text(38, 339 + i * 29, s, 23, t["ink"]) for i, s in enumerate(TAGLINE)]
     return svg(W, h, f"{NAME}. {' '.join(TAGLINE)}", "".join(b), t)
 
 
 def link_button(label, t):
     w = round(len(label) * 7.9 + 30)
-    return svg(w, 36, label, text(w / 2, 23.5, label, 15, t["ink"], 600, "middle") + rect(0, 33, w, 3, t["glitch"]), t)
+    return svg(w, 36, label, text(w / 2, 23.5, label, 15, t["ink"], 600, "middle") + rect(0, 33, w, 3, t["edge"]), t)
 
 
 def strip(t):
@@ -148,23 +133,18 @@ def strip(t):
 
 
 def tally(t, d):
-    """One solid block per merged pull request, one outline per open one."""
-    top, rh, x0, step = 126, 33, 166, 28
+    """Merged pull requests by area."""
+    top, rh, x0, full = 130, 33, 150, 670
     rows = list(d["areas"].items())
-    y_open = top + rh * len(rows) + 22
-    per = 40
-    h = y_open + math.ceil(d["open"] / per) * 27 + 8
+    h = top + rh * len(rows) + 6
+    most = max(d["areas"].values())
     b = [corner(W, t, 130), lettering(f"{d['merged']} MERGED. {d['open']} IN REVIEW.", 30, 62, 50, t["ink"], track=.5)[0],
-         text(32, 91, f"One block for every pull request merged into someone else's project, {d['projects']} projects so far.", 17, t["muted"])]
+         text(32, 91, f"Pull requests merged into other people's projects, {d['projects']} projects so far.", 17, t["muted"])]
     for i, (lab, n) in enumerate(rows):
         y = top + i * rh
-        b.append(text(32, y + 6, lab, 17, t["text"]))
-        b.append(f'<path fill="{t["accent"] if i == 0 else t["ink"]}" d="' + "".join(f"M{x0 + k * step + 6} {y - 10}h18l-6 20h-18z" for k in range(n)) + '"/>')
-        b.append(text(x0 + n * step + 12, y + 6, n, 17, t["ink"], 700))
-    b.append(line(32, y_open - 23, W - 32, y_open - 23, t["line"]))
-    b.append(text(32, y_open + 6, "In review", 17, t["text"]))
-    b.append(f'<path fill="none" stroke="{t["plain"]}" stroke-width="1.5" d="' +
-             "".join(f"M{x0 + k % per * 17 + 5} {y_open - 8 + k // per * 27}h9l-5 16h-9z" for k in range(d["open"])) + '"/>')
+        w = full * n / most
+        b += [text(32, y + 6, lab, 17, t["text"]), rect(x0, y - 9, w, 18, t["accent"] if i == 0 else t["ink"], rx=1),
+              text(x0 + w + 12, y + 6, n, 17, t["ink"], 700)]
     alt = (f"{d['merged']} pull requests merged into {d['projects']} projects, by area: " +
            ", ".join(f"{a} {n}" for a, n in rows) + f". {d['open']} more are in review.")
     return svg(W, h, alt, "".join(b), t)
