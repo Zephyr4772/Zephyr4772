@@ -24,7 +24,7 @@ SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, A
 
 # haze/smoke: the two layers of smoke. edge: button underline. accent: the mark that matters.
 THEMES = {
-    "light": dict(bg="#f6f0e4", ink="#0f1a24", text="#0f1a24", muted="#4d5c69", line="#d8cdb9", soft="#e6dcc9",
+    "light": dict(bg="#ffffff", ink="#0f1a24", text="#0f1a24", muted="#4d5c69", line="#d1d9e0", soft="#eaeef2",
                   haze="#8cc8f5", smoke="#0f1a24", edge="#6cb8f2", dot="#8cc8f5", accent="#1f78bd", plain="#87929b"),
     "dark": dict(bg="#070d13", ink="#f3ecdd", text="#f3ecdd", muted="#9fb0bd", line="#1f3342", soft="#13222e",
                  haze="#1c4c68", smoke="#8fd6f7", edge="#4db4ec", dot="#1c4c68", accent="#6cc4f5", plain="#5f7484"),
