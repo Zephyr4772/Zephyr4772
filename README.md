@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://zephyr4772.github.io/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-blog-dark.svg"><img src="assets/link-blog-light.svg" height="36" alt="Blog"></picture></a>
-  <a href="https://zephyr4772.github.io/open-source/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-oss-dark.svg"><img src="assets/link-oss-light.svg" height="36" alt="Open source"></picture></a>
+  <a href="https://zephyr4772.github.io/portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-oss-dark.svg"><img src="assets/link-oss-light.svg" height="36" alt="Portfolio"></picture></a>
   <a href="https://huggingface.co/sinhal"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-hf-dark.svg"><img src="assets/link-hf-light.svg" height="36" alt="Hugging Face"></picture></a>
   <a href="https://www.linkedin.com/in/sinhaljjoshi"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"><img src="assets/link-linkedin-light.svg" height="36" alt="LinkedIn"></picture></a>
   <a href="mailto:sinhalz4772@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email-dark.svg"><img src="assets/link-email-light.svg" height="36" alt="Email"></picture></a>
